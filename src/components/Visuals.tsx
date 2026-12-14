@@ -1,7 +1,8 @@
-﻿import { useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-import { AudioLines, Bot, CircleCheck, Database, Inbox, MessageSquareText, Target, Users, Workflow } from 'lucide-react'
-import { outsourcing } from '../data/content'
+import { Button } from './Button'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView, useReducedMotion } from 'motion/react'
+import { AudioLines, Bot, Handshake, PhoneOutgoing, Presentation, Search, CircleCheck, Database, Inbox, MessageSquareText, Target, Users, Workflow } from 'lucide-react'
+import { outsourcing, type PlanId } from '../data/content'
 
 const salesFlow = [
   ['Capture', Inbox], ['Engage', Bot], ['Qualify', Database], ['Follow-up', MessageSquareText],
@@ -10,24 +11,33 @@ const inboundFlow = [
   ['Incoming enquiry', Inbox], ['Sales specialist', Users], ['Qualification', Target],
   ['Follow-up', MessageSquareText], ['Conversion', CircleCheck],
 ] as const
+const outboundFlow = [
+  ['Research', Search], ['Target', Target], ['Outreach', PhoneOutgoing],
+  ['Present', Presentation], ['Close', Handshake],
+] as const
+const outboundDetails = [
+  'Define your ideal customer profile.',
+  'Find companies and decision-makers.',
+  'Reach out by phone, email and WhatsApp.',
+  'Show prospects how your offer fits their needs.',
+  'Follow up, negotiate and close the deal.',
+]
+const flows = { 'sales-engine': salesFlow, outsourcing: inboundFlow, outbound: outboundFlow }
 const inboundDetails = [0, 1, 3, 6, 7] as const
-const orbitPositions = [[50, 14], [81, 38], [70, 78], [30, 78], [19, 38]] as const
 const samples = [
   { label: 'New', status: 'Enquiry captured', followUp: 'Continue the enquiry', message: 'Can you share more about your services?', reply: 'Of course. What would you like to explore?', activity: [2, 4, 3, 5, 4, 6, 7, 6] },
   { label: 'Qualified', status: 'Requirements recorded', followUp: 'Share the relevant service details', message: 'We’re looking for inbound sales support.', reply: 'How are you handling enquiries today?', activity: [2, 3, 3, 5, 5, 6, 7, 8] },
   { label: 'Follow-up', status: 'Follow-up scheduled', followUp: 'Check in next week', message: 'Could we discuss this next week?', reply: 'I’ll make a note to follow up next week.', activity: [3, 4, 4, 5, 6, 7, 6, 8] },
 ] as const
 
-export function SolutionPreview({ managed }: { managed: boolean }) {
-  const reduce = useReducedMotion()
-  const sequence = managed ? inboundFlow : salesFlow
-  return <figure className="solution-preview" data-managed={managed}>
-    <figcaption>{managed ? 'Inbound workflow' : 'Automation workflow'}</figcaption>
-    <div className="preview-flow">
-      <motion.span className="preview-track" aria-hidden="true" initial={false} whileInView={reduce ? undefined : { scaleX: [0, 1], opacity: [0.2, 1] }} viewport={{ once: true }} transition={{ duration: 0.8 }} />
-      <ol>{sequence.map(([label, Icon]) => <li key={label}><span><Icon size={17} strokeWidth={1.65} aria-hidden="true" /></span>{label}</li>)}</ol>
-    </div>
-  </figure>
+export function SolutionPreview({ plan }: { plan: PlanId }) {
+  const sequence = flows[plan]
+  return <ol className="solution-steps" aria-label="Sales workflow">
+    {sequence.map(([label, Icon], index) => <li key={label}>
+      <span aria-hidden="true">{index + 1}<Icon size={19} /></span>
+      {label}
+    </li>)}
+  </ol>
 }
 
 export function Dashboard() {
@@ -41,8 +51,8 @@ export function Dashboard() {
       <div className="pipeline">
         <h3>Lead pipeline</h3>
         <div className="pipeline-grid" role="group" aria-label="Example pipeline stage">
-          {samples.map(({ label }, index) => <button type="button" key={label} aria-pressed={selected === index}
-            onClick={() => setSelected(index)}>{label}</button>)}
+          {samples.map(({ label }, index) => <Button variant="control" type="button" key={label} aria-pressed={selected === index}
+            onClick={() => setSelected(index)}>{label}</Button>)}
         </div>
         <div className="pipeline-meter" aria-hidden="true"><span style={{ transform: 'scaleX(' + (selected + 1) / samples.length + ')' }} /></div>
       </div>
@@ -65,28 +75,30 @@ export function Dashboard() {
   </figure>
 }
 
-export function WorkflowVisual() {
-  const [selected, setSelected] = useState(0)
+export function WorkflowVisual({ outbound = false }: { outbound?: boolean }) {
+  const sequence = outbound ? outboundFlow : inboundFlow
+  const ref = useRef<HTMLElement>(null)
+  const visible = useInView(ref, { amount: .35, once: true })
   const reduce = useReducedMotion()
+  const [selected, setSelected] = useState(0)
+  const [manual, setManual] = useState(false)
 
-  return <figure className="workflow-visual">
-    <figcaption><Users size={19} aria-hidden="true" /> Inbound sales workflow</figcaption>
-    <div className="workflow-path">
-      <svg className="workflow-track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="50" cy="48" rx="34" ry="33" fill="none" stroke="#8993a255" vectorEffect="non-scaling-stroke" />
-        <motion.path d="M 50 14 C 69 14 83 26 81 38 C 84 54 81 71 70 78 C 53 88 45 88 30 78 C 15 67 14 54 19 38 C 20 25 34 14 50 14" fill="none" stroke="#aeb8ca" vectorEffect="non-scaling-stroke"
-          initial={false} whileInView={reduce ? undefined : { pathLength: [0, 1] }} viewport={{ once: true }} transition={{ duration: 0.85 }} />
-      </svg>
-      <span className="workflow-hub" aria-hidden="true"><Users size={33} strokeWidth={1.4} /></span>
-      <ol className="workflow-steps">
-      {inboundFlow.map(([label, Icon], index) => <li key={label} style={{ left: orbitPositions[index][0] + '%', top: orbitPositions[index][1] + '%' }}>
-        <button type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
-          <span className="workflow-icon"><Icon size={18} aria-hidden="true" /></span>
-          <span>{label}</span>
-        </button>
+  useEffect(() => {
+    if (!visible || reduce || manual || selected === sequence.length - 1) return
+    const timer = window.setTimeout(() => setSelected(selected + 1), 950)
+    return () => window.clearTimeout(timer)
+  }, [visible, reduce, manual, selected, sequence])
+
+  return <figure ref={ref} className="workflow-visual">
+    <figcaption><Users size={19} aria-hidden="true" /> {outbound ? 'Outbound' : 'Inbound'} sales workflow</figcaption>
+    <ol className="workflow-steps">
+      {sequence.map(([label, Icon], index) => <li key={label}>
+        <Button variant="control" aria-pressed={index === selected}
+          onClick={() => { setManual(true); setSelected(index) }}>
+          <span className="workflow-icon"><Icon size={19} aria-hidden="true" /></span>
+          <span><strong>{label}</strong><small>{outbound ? outboundDetails[index] : outsourcing.features[inboundDetails[index]]}</small></span>
+        </Button>
       </li>)}
-      </ol>
-    </div>
-    <p className="workflow-detail" role="status">{outsourcing.features[inboundDetails[selected]]}</p>
+    </ol>
   </figure>
 }

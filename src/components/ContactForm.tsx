@@ -1,11 +1,10 @@
-import { useState, useSyncExternalStore } from 'react'
+import { Button } from './Button'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { publicEndpoint } from '../lib/config'
-import { MessageCircle } from 'lucide-react'
+import { whatsapp } from '../lib/config'
 
-const interests = ['Sales Engine','Inbound Sales Outsourcing','Both'] as const
+const interests = ['Sales Engine','Inbound','Outbound','Not sure'] as const
 const schema = z.object({
   name:z.string().trim().min(1,'Enter your name.').max(100),
   business:z.string().trim().min(1,'Enter your business name.').max(120),
@@ -16,10 +15,6 @@ const schema = z.object({
   website:z.string().max(0)
 })
 type Enquiry = z.infer<typeof schema>
-const endpoint = publicEndpoint(import.meta.env.VITE_CONTACT_ENDPOINT)
-const hydratedSnapshot = () => true
-const staticSnapshot = () => false
-const subscribeToHydration = () => () => {}
 const fields = [
   ['name','Name','name','text',100],
   ['business','Business name','organization','text',120],
@@ -28,31 +23,30 @@ const fields = [
 ] as const
 
 export function ContactForm() {
-  const [result,setResult] = useState<'idle'|'success'|'error'>('idle')
-  const hydrated = useSyncExternalStore(subscribeToHydration,hydratedSnapshot,staticSnapshot)
-  const {register,handleSubmit,reset,formState:{errors,isSubmitting}} = useForm<Enquiry>({resolver:zodResolver(schema),mode:'onBlur',defaultValues:{interest:'Both',website:''}})
-  const submit = async (data:Enquiry) => {
-    if (!endpoint) return
-    setResult('idle')
-    try {
-      const response = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000),redirect:'error'})
-      if (!response.ok || (await response.json()).accepted !== true) throw new Error('Enquiry not accepted')
-      reset()
-      setResult('success')
-    } catch { setResult('error') }
+  const { register, handleSubmit, formState: { errors } } = useForm<Enquiry>({
+    resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { interest: 'Not sure', website: '' }
+  })
+  function submit(data: Enquiry) {
+    const message = [
+      'Hi Rainmakers, I would like to discuss your services.',
+      'Name: ' + data.name,
+      'Business: ' + data.business,
+      'Phone: ' + data.phone,
+      data.email && 'Email: ' + data.email,
+      'Interested in: ' + data.interest,
+      'Message: ' + data.message,
+    ].filter(Boolean).join('\n')
+    window.location.assign(whatsapp(message))
   }
-  return <form className="enquiry" method="post" aria-labelledby="enquiry-title" noValidate onSubmit={handleSubmit(submit,() => setResult('idle'))}>
+  return <form className="enquiry" method="post" aria-labelledby="enquiry-title" noValidate onSubmit={handleSubmit(submit)}>
     <h3 id="enquiry-title">Online enquiry</h3>
-    {!endpoint && <p id="form-pending" className="pending"><MessageCircle size={17} aria-hidden="true" /><span>Online enquiries are pending activation. Please use WhatsApp to reach the team.</span></p>}
-    <fieldset className="form-grid" disabled={!hydrated || !endpoint || isSubmitting} aria-describedby={endpoint ? undefined : 'form-pending'}>
+    <fieldset className="form-grid">
       <legend className="sr-only">Enquiry details</legend>
       {fields.map(([name,label,auto,type,length]) => <div key={name}><label htmlFor={name}>{label}</label><input id={name} type={type} autoComplete={auto} maxLength={length} required={name !== 'email'} spellCheck={name === 'email' ? false : undefined} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} {...register(name)}/>{errors[name] && <p className="field-error" id={`${name}-error`}>{errors[name]?.message}</p>}</div>)}
-      <div className="span-all"><label htmlFor="interest">Interested in</label><select id="interest" defaultValue="Both" {...register('interest')}>{interests.map(value => <option key={value}>{value}</option>)}</select></div>
+      <div className="span-all"><label htmlFor="interest">Interested in</label><select id="interest" defaultValue="Not sure" {...register('interest')}>{interests.map(value => <option key={value}>{value}</option>)}</select></div>
       <div className="span-all"><label htmlFor="message">Message</label><textarea id="message" rows={4} required maxLength={2000} aria-invalid={!!errors.message} aria-describedby={errors.message ? 'message-error' : undefined} {...register('message')}/>{errors.message && <p className="field-error" id="message-error">{errors.message.message}</p>}</div>
       <div hidden><label htmlFor="website">Leave this empty</label><input id="website" autoComplete="off" tabIndex={-1} {...register('website')}/></div>
     </fieldset>
-    <button type="submit" className="button button-dark" disabled={!hydrated || !endpoint || isSubmitting} aria-describedby={endpoint ? undefined : 'form-pending'}>{isSubmitting ? 'Sending enquiry…' : endpoint ? 'Send enquiry' : 'Online submission unavailable'}</button>
-    <div role="status">{result === 'success' && 'Thank you for contacting Rainmakers. Our team will get in touch with you soon.'}</div>
-    {result === 'error' && <p role="alert">We couldn’t send your enquiry. Please try again or contact us on WhatsApp.</p>}
+    <Button type="submit">Send on WhatsApp</Button>
   </form>
 }

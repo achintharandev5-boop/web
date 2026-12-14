@@ -1,5 +1,5 @@
+import { Button } from '../Button'
 import { motion, useReducedMotion } from 'motion/react'
-import { WhatsApp } from '../ui'
 import { HeroWaveField } from './HeroWaveField'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -23,8 +23,8 @@ export function Hero() {
           Turn more customer enquiries into customers with AI-powered sales automation and expert inbound sales support.
         </motion.p>
         <motion.div className="hero-buttons" initial={false} animate={reduce ? undefined : entrance} transition={{ duration: 0.45, delay: 0.21, ease }}>
-          <WhatsApp light navbar>CONTACT US ON WHATSAPP</WhatsApp>
-          <a className="button button-outline" href="#solutions">EXPLORE OUR SOLUTIONS</a>
+          <Button href="#solutions">Explore Our Solutions</Button>
+          <Button variant="secondary" href="#contact">Contact Us</Button>
         </motion.div>
       </div>
     </div>

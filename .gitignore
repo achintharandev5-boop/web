@@ -4,3 +4,15 @@ dist/
 .npm-cache/
 .env*
 !.env.example
+
+.server/
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+.npmrc
+credentials.json
+secrets.json
+service-account*.json

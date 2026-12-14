@@ -12,7 +12,7 @@ interface HeaderState {
 }
 
 function getActiveLink(section: string) {
-  if (['why', 'sales-engine', 'outsourcing'].includes(section)) return 'solutions'
+  if (['why', 'sales-engine', 'outsourcing', 'outbound'].includes(section)) return 'solutions'
   if (section === 'faq') return 'pricing'
   if (section === 'talk') return 'contact'
   return section

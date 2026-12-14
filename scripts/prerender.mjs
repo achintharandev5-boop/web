@@ -1,14 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
-import { publicEndpoint, render } from '../.prerender/entry-server.js'
+import { render } from '../.prerender/entry-server.js'
 
 const env = loadEnv('production', process.cwd(), '')
 const { SITE_ORIGIN } = env
-const contact = env.VITE_CONTACT_ENDPOINT
-if (contact && !publicEndpoint(contact)) {
-  throw new Error('VITE_CONTACT_ENDPOINT must be a public HTTPS URL or root-relative path.')
-}
-
 let origin = ''
 if (SITE_ORIGIN) {
   const url = new URL(SITE_ORIGIN)
@@ -42,11 +37,11 @@ if (!source.includes(rootMarker) || !source.includes('</head>')) {
 }
 
 const markup = render()
-const required = ['home','about','solutions','why','process','sales-engine','outsourcing','pricing','faq','contact','talk','footer']
+const required = ['home','about','solutions','why','process','sales-engine','outsourcing','outbound','pricing','faq','contact','talk','footer']
 if (
   !required.every(id => markup.includes(`id="${id}"`)) ||
   (markup.match(/<h1(?:\s|>)/g) ?? []).length !== 1 ||
-  !['30,000','80,000'].every(price => markup.includes(price))
+  !['30,000','80,000','100,000'].every(price => markup.includes(price))
 ) {
   throw new Error('Prerendered landing page is missing required content.')
 }

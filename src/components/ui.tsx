@@ -1,12 +1,13 @@
-﻿import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { MessageCircle, Menu, X, Check } from 'lucide-react'
+import { Button } from './Button'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { Menu, X, Check } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { navigation } from '../data/content'
+import { navigation, plans } from '../data/content'
 import { address, phone, whatsapp } from '../lib/config'
 import { useSmartHeader } from '../lib/useSmartHeader'
 
-export function WhatsApp({children, message, light = false, navbar = false}: {children:ReactNode; message?:string; light?:boolean; navbar?:boolean}) {
-  return <a className={`button ${light ? 'button-light' : 'button-dark'}${navbar ? ' button-whatsapp' : ''}`} href={whatsapp(message)} target="_blank" rel="noopener noreferrer">{navbar ? <img className="whatsapp-mark" src="/whatsapp.svg" width={22} height={22} alt="" aria-hidden="true"/> : <MessageCircle size={17} aria-hidden="true"/>}{children}</a>
+export function WhatsApp({children, message}: {children:ReactNode; message?:string}) {
+  return <Button href={whatsapp(message)} target="_blank" rel="noopener noreferrer">{children}</Button>
 }
 export function Brand({dark = false, square = false, onSelect}: {dark?:boolean; square?:boolean; onSelect?:()=>void}) {
   const asset = square ? import.meta.env.VITE_LOGO_LIGHT || '/rainmakers-logo.jpeg' : dark ? import.meta.env.VITE_LOGO_DARK : import.meta.env.VITE_LOGO_LIGHT
@@ -52,12 +53,12 @@ export function Navbar() {
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null) }}>
       <Brand square/>
       <nav aria-label="Main navigation" className="desktop-nav" data-minimal={minimal}><NavLinks active={active} minimal={minimal}/></nav>
-      <button ref={trigger} className="menu-toggle" aria-label="Open navigation" aria-controls="mobile-menu" aria-expanded={open} onClick={() => {dialog.current?.showModal();setOpen(true)}}>
+      <Button variant="control" ref={trigger} className="menu-toggle" aria-label="Open navigation" aria-controls="mobile-menu" aria-expanded={open} onClick={() => {dialog.current?.showModal();setOpen(true)}}>
         <Menu className="menu-outline" strokeWidth={4} aria-hidden="true"/><Menu aria-hidden="true"/>
-      </button>
+      </Button>
     </div>
     <dialog id="mobile-menu" ref={dialog} aria-label="Mobile navigation" onClose={onClose}>
-      <div className="dialog-bar"><Brand square onSelect={() => {destination.current="home";dialog.current?.close()}}/><button autoFocus aria-label="Close navigation" onClick={() => dialog.current?.close()}><X aria-hidden="true"/></button></div>
+      <div className="dialog-bar"><Brand square onSelect={() => {destination.current="home";dialog.current?.close()}}/><Button variant="control" autoFocus aria-label="Close navigation" onClick={() => dialog.current?.close()}><X aria-hidden="true"/></Button></div>
       <nav aria-label="Mobile links"><NavLinks active={active} onSelect={id => {destination.current=id;dialog.current?.close()}}/></nav>
     </dialog>
   </header></>
@@ -76,6 +77,9 @@ export function Footer() {
   return <footer id="footer" className="dark"><div className="shell">
     <div className="footer-grid"><div className="footer-brand"><Brand square/><div><p>Automate. Engage. Grow.</p><p>Sales technology &amp; outsourcing.</p></div></div>
     <div><p className="eyebrow">Explore</p><nav aria-label="Footer navigation"><NavLinks/></nav></div>
+    <div><p className="eyebrow">Services</p><nav aria-label="Services">
+      {plans.map(plan => <a key={plan.id} href={'#' + plan.id}>{plan.title}</a>)}
+    </nav></div>
     <div><p className="eyebrow">Contact</p><address><a href="tel:+94766707391">{phone}</a><p>{address}</p></address></div></div>
     <div className="fine-print">© {new Date().getUTCFullYear()} Rainmakers. All rights reserved.</div>
   </div></footer>

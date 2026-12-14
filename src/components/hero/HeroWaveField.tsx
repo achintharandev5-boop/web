@@ -1,3 +1,4 @@
+import { Button } from '../Button'
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useSceneVisibility } from '../scenes/useSceneVisibility'
@@ -106,7 +107,7 @@ export function HeroWaveField() {
       <img src="/rainmakers-waves.svg" width={1440} height={900} alt="" />
       <canvas ref={canvas} />
     </div>
-    {live && <button type="button" className="hero-motion-control" aria-label={paused ? 'Resume wave animation' : 'Pause wave animation'}
-      onClick={() => setPaused(value => !value)}>{paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}</button>}
+    {live && <Button variant="control" type="button" className="hero-motion-control" aria-label={paused ? 'Resume wave animation' : 'Pause wave animation'}
+      onClick={() => setPaused(value => !value)}>{paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}</Button>}
   </>
 }
