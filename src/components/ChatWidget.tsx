@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, MessageCircle, X } from 'lucide-react'
+import { ArrowUp, Bot, MessageCircle, X } from 'lucide-react'
 import { whatsapp } from '../lib/config'
 import { Button } from './Button'
 import './chat.css'
@@ -126,7 +126,7 @@ export function ChatWidget() {
       {hint && <Button variant="control" className="chat-hint" onClick={launch}>{greeting}</Button>}
       <Button variant="control" ref={launcher} className="chat-launch" aria-label="Open Rainmakers Assistant"
         aria-haspopup="dialog" aria-controls="chat-window" aria-expanded={open} onClick={launch}>
-        <MessageCircle size={27} aria-hidden="true"/>
+        <Bot size={28} aria-hidden="true"/>
       </Button>
     </div>
     <dialog id="chat-window" ref={dialog} aria-labelledby="chat-title" onClose={() => {

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { createChat } from './chat.mjs'
+import { outsourcing } from '../src/data/content.ts'
 
-async function client(t, key, request) {
-  const server = createServer(createChat(key, request)).listen(0, '127.0.0.1')
+async function client(t, key, request, provider) {
+  const server = createServer(createChat(key, request, provider)).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => server.close())
   return data => fetch('http://127.0.0.1:' + server.address().port + '/api/chat', {
@@ -47,4 +48,23 @@ test('model can only select known answers and provider failures fall back', asyn
     assert.ok(data.whatsapp)
     assert.doesNotMatch(data.reply,/discount|test-key/)
   }
+})
+
+test('OpenRouter requests use server credentials and return catalog answers', async t => {
+  const post = await client(t, 'router-test-key', async (url, options) => {
+    assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions')
+    assert.equal(options.headers.Authorization, 'Bearer router-test-key')
+    const body = JSON.parse(options.body)
+    assert.equal(body.model, 'openai/gpt-4o-mini')
+    assert.equal(body.response_format.json_schema.strict, true)
+    assert.match(body.messages[1].content, /What does inbound include/)
+    return {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: JSON.stringify({ keys: ['inbound'] }) } }] })
+    }
+  }, 'openrouter')
+  const response = await post({ message: 'What does inbound include?' })
+  const data = await response.json()
+  assert.equal(response.status, 200)
+  assert.equal(data.reply, outsourcing.summary)
 })

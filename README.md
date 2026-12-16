@@ -19,9 +19,9 @@ npm run preview
 
 Run `npm run build` and then `npm start` from the project root. The Node server serves `dist/` and POST `/api/chat` on `PORT` (default 3000). Deploy both `dist/` and `.server/` with package.json, package-lock.json and production dependencies. Static hosting alone supports the WhatsApp fallback.
 
-Set `OPENAI_API_KEY` in the server environment for production. Vite development and preview also read it from an untracked `.env.local`. Restart after setting the key. Never use a VITE_ prefix for secrets. With no key, preset topics still show website information and provide WhatsApp contact.
+Set `OPENROUTER_API_KEY` or `OPENAI_API_KEY` in the server environment for production. OpenRouter takes precedence when both are set. Vite development and preview also read either key from an untracked `.env.local`. Restart after setting the key. Never use a VITE_ prefix for secrets. With no key, preset topics still show website information and provide WhatsApp contact.
 
-Free-text questions and up to two preceding visitor questions are sent to OpenAI to select relevant website answers. The server accepts up to 500 characters per message, 8 KiB per request and ten requests per minute per connecting IP per process. Behind a reverse proxy, configure a trusted client IP and shared rate limiting at the gateway before scaling beyond a single process. The server ignores forwarded IP headers.
+Free-text questions and up to two preceding visitor questions are sent to the configured AI provider to select relevant website answers. The server accepts up to 500 characters per message, 8 KiB per request and ten requests per minute per connecting IP per process. Behind a reverse proxy, configure a trusted client IP and shared rate limiting at the gateway before scaling beyond a single process. The server ignores forwarded IP headers.
 
 ## Contact form
 

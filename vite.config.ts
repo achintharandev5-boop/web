@@ -5,8 +5,9 @@ import { createChat } from './scripts/chat.mjs'
 
 function chatPlugin(): Plugin {
   function install(server: import('vite').ViteDevServer | import('vite').PreviewServer) {
-    const { OPENAI_API_KEY } = loadEnv(server.config.mode, process.cwd(), 'OPENAI_')
-    const chat = createChat(OPENAI_API_KEY)
+    const openRouterKey = loadEnv(server.config.mode, process.cwd(), 'OPENROUTER_').OPENROUTER_API_KEY
+    const openAiKey = loadEnv(server.config.mode, process.cwd(), 'OPENAI_').OPENAI_API_KEY
+    const chat = createChat(openRouterKey || openAiKey, fetch, openRouterKey ? 'openrouter' : 'openai')
     server.middlewares.use((req, res, next) => {
       if (req.url?.split('?')[0] === '/api/chat') return chat(req, res)
       next()
